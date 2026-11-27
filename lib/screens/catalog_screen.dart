@@ -8,6 +8,10 @@ import '../widgets/product_card.dart';
 import 'cart_screen.dart';
 import 'product_detail_screen.dart';
 import 'notes_vault_screen.dart';
+import '../lab12/lab12_screens.dart';
+import '../lab13/diary_repository.dart';
+import '../lab13/diary_screen.dart';
+import 'package:provider/provider.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key, this.api});
@@ -122,6 +126,39 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: const Text('Cloud Product Catalog'),
         actions: [
+          IconButton(
+            tooltip: 'LW12 BLoC Auth & Cart',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const Lab12App()),
+            ),
+            icon: const Icon(Icons.account_tree_outlined),
+          ),
+          IconButton(
+            tooltip: 'LW13 Photo Diary',
+            onPressed: () async {
+              try {
+                final repo = await DiaryRepository.load();
+                if (!context.mounted) {
+                  repo.dispose();
+                  return;
+                }
+                await Navigator.of(context).push<void>(MaterialPageRoute(
+                  builder: (_) => ChangeNotifierProvider<DiaryRepository>.value(
+                    value: repo,
+                    child: const Lab13DiaryScreen(),
+                  ),
+                ));
+                repo.dispose();
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Could not load offline diary')),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.photo_camera_back_outlined),
+          ),
           IconButton(
             tooltip: 'Offline Notes & Settings',
             onPressed: () => Navigator.of(context).push(
