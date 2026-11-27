@@ -27,6 +27,8 @@ void main() {
     expect(find.text('Hello, Damir!'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('new-note-field')), 'My homework');
+    await tester.ensureVisible(find.byKey(const ValueKey('add-note')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-note')));
     await tester.pumpAndSettle();
     expect(find.text('My homework'), findsOneWidget);

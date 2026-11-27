@@ -11,6 +11,7 @@ void main() {
     final sub = cubit.stream.listen(emitted.add);
     expect(cubit.state, const AuthInitial());
     await cubit.login('student@narxoz.kz', '123456');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(emitted, [const AuthLoading(),
       const AuthSuccess('Narxoz Student', 'student@narxoz.kz')]);
     expect(const AuthSuccess('Narxoz Student','student@narxoz.kz'),
