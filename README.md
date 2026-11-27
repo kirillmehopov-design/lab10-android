@@ -1,3 +1,100 @@
+# Narxoz Flutter Labs 11 + 12 + 13
+
+This repository preserves the previous **Lab 9/10 online store** and **Lab 11
+Offline Notes & Settings**. The Catalog AppBar now has two additional buttons:
+**LW12 BLoC Auth & Cart** (account-tree icon) and **LW13 Photo Diary** (camera
+icon). These are self-contained practical labs and do not overwrite the
+Provider-based cart from Lab 9/10 or the offline notes from Lab 11.
+
+## Laboratory Work 12 — Advanced BLoC & Cubit (10 points)
+
+- `flutter_bloc: ^8.1.3`, `equatable: ^2.0.5` in `pubspec.yaml`.
+- `lib/lab12/auth_state.dart`: immutable `AuthInitial`, `AuthLoading`,
+  `AuthSuccess(username, email)`, `AuthError(message)`, all with Equatable props.
+- `lib/lab12/auth_cubit.dart`: async `login()`, simulated delay, validates
+  **student@narxoz.kz / 123456**, emits loading then success/error.
+- `lib/lab12/lab12_screens.dart`: 3 Material 3 screens. Login uses
+  `BlocConsumer<AuthCubit,AuthState>`: **listener** shows floating red
+  SnackBar and navigates on success; **builder** shows a spinner on loading.
+- `lib/lab12/cart_bloc.dart`: event-driven `AddProductEvent(Product)`,
+  `RemoveProductEvent(productId)`, `ClearCartEvent()`. Immutable
+  `CartState(items,totalPrice,count)`; duplicate Add increments quantity,
+  Remove decrements one unit, Clear removes all. Catalog AppBar count uses
+  `BlocBuilder<CartBloc,CartState>`, also used on Cart screen.
+- Automated unit tests: `test/lab12_bloc_test.dart`.
+
+**Defense walkthrough:** tap LW12, sign in with sample credentials,
+demonstrate wrong password red Snackbar, correct credentials loading then
+navigation, add the same product twice, verify AppBar badge increments to 2,
+go to cart, remove once then Clear All.
+
+**Defense Q&A:** `BlocListener` is for side effects like navigation and
+SnackBar, and does not build widgets. `BlocBuilder` rebuilds UI for state
+changes. `BlocConsumer` combines them. `Equatable` compares state values
+through `props`, so equal states are not treated as different just because
+they are separate object instances.
+
+## Laboratory Work 13 — Multimedia + Device GPS (10 points)
+
+- Android permissions configured in
+  `android/app/src/main/AndroidManifest.xml`: CAMERA, ACCESS_FINE_LOCATION,
+  ACCESS_COARSE_LOCATION, READ_MEDIA_IMAGES (requested rubric keys).
+- iOS usage descriptions configured in `ios/Runner/Info.plist`:
+  NSCameraUsageDescription, NSPhotoLibraryUsageDescription,
+  NSLocationWhenInUseUsageDescription. **The iOS project scaffold is not
+  included in this Windows/Android repository**; on a Mac run
+  `flutter create --platforms=ios .` and check the keys remain in Info.plist.
+- `lib/lab13/diary_screen.dart`: native Camera or Gallery via image_picker,
+  with **imageQuality: 80**, **maxWidth: 1080**, Image.file preview.
+  A separate Fetch GPS button queries current
+  latitude, longitude, altitude, accuracy, and GPS timestamp. Spinner and
+  permission-denied/GPS-disabled error states are handled.
+- `lib/lab13/diary_entry.dart`: typed GPS/photo/caption/time model.
+- `lib/lab13/diary_repository.dart`: copied original photo from picker cache
+  into **application documents** and saved JSON metadata locally in
+  SharedPreferences. Entries load after cold restart and work offline.
+  Delete removes the entry and stored file.
+- Gallery uses platform photo picker and does **not** request broad storage
+  access when not needed, despite manifest permission matching assignment.
+- Automated model/storage tests: `test/lab13_diary_test.dart`.
+
+**Defense walkthrough (physical Android/iOS phone):** tap LW13, Take Photo,
+show preview; Pick Gallery and show preview; Fetch GPS while location is on,
+show lat/lon/altitude/accuracy; type caption and Save; verify feed displays
+thumbnail + geotag + timestamp. Kill the app and reopen to confirm persistence.
+Disable GPS to demonstrate the friendly prompt; deny permissions to verify
+that the UI does not crash.
+
+**Defense Q&A:** iOS requires NSCameraUsageDescription because iOS will
+refuse/terminate camera permission requests without a user-facing reason.
+Android's **Don't ask again** makes subsequent requests automatically
+denied; detect `deniedForever` and send the user to App Settings
+(`openAppSettings` / `Geolocator.openAppSettings`) instead of looping.
+
+## Run the complete project
+
+From the repository root:
+
+```powershell
+flutter create --platforms=android .
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter run
+```
+
+**LW12 works in Chrome too** after `flutter create --platforms=web .`.
+**LW13 must be demonstrated on a real Android/iOS device**, because desktop/
+browser camera APIs and local `Image.file` are not equivalent to native
+image_picker, permission_handler and geolocator. A simulator may support
+simulated GPS and gallery but may not have a real camera.
+
+Existing Lab 11 cold-start verification remains required separately.
+GitHub Actions checks analyze, tests and Android APK; a successful CI
+build cannot prove actual device permission grants or GPS hardware works.
+
+---
+
 # Cloud Product Explorer + LW11 Offline Notes & Settings
 
 This repository extends the existing Flutter Lab 9+10 store (Fake Store API,
