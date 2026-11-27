@@ -1,0 +1,31 @@
+name: LW11 LW12 LW13 Flutter verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Restore Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Get packages
+        run: flutter pub get
+      - name: Flutter analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Flutter tests
+        run: flutter test
+      - name: Flutter Android debug APK
+        run: flutter build apk --debug
+      - name: Upload verified Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Narxoz-Lab11-Lab12-Lab13-Android-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
